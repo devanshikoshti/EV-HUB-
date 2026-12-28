@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./AdminDashboard.css";
+import EVListings from "./EVListings";
 
 const MENU = [
   "Dashboard",
@@ -13,6 +14,7 @@ const MENU = [
   "Feedback",
 ];
 
+// Dummy numbers for now
 const CARDS = [
   { title: "Total Members", value: 250, note: "Registered users" },
   { title: "Total CPOs", value: 35, note: "Charging operators" },
@@ -20,18 +22,34 @@ const CARDS = [
   { title: "Charging Stations", value: 48, note: "Listed stations" },
 ];
 
-const START_REQUESTS = [
-  { id: 101, type: "EV Listing", user: "Member", status: "Pending" },
-  { id: 102, type: "Charging Station", user: "CPO", status: "Pending" },
-  { id: 103, type: "EV Listing", user: "Member", status: "Pending" },
-];
-
 function AdminDashboard() {
-  const [page, setPage] = useState("Dashboard");
-  const [requests, setRequests] = useState(START_REQUESTS);
+  const [page, setPage] = useState("Dashboard"); // which menu item is open
 
-  function updateStatus(id, status) {
-    setRequests(requests.map((r) => (r.id === id ? { ...r, status } : r)));
+  // Decide what to show on the right side
+  function showPage() {
+    if (page === "Dashboard") {
+      return (
+        <div className="cards">
+          {CARDS.map((card) => (
+            <div className="card" key={card.title}>
+              <h3>{card.title}</h3>
+              <strong>{card.value}</strong>
+              <p>{card.note}</p>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    if (page === "EV Listings") {
+      return <EVListings />;
+    }
+
+    return (
+      <section className="recent">
+        <p>The {page} page is not built yet.</p>
+      </section>
+    );
   }
 
   return (
@@ -58,64 +76,7 @@ function AdminDashboard() {
           <p>Welcome, Admin</p>
         </header>
 
-        {page === "Dashboard" ? (
-          <>
-            <div className="cards">
-              {CARDS.map((card) => (
-                <div className="card" key={card.title}>
-                  <h3>{card.title}</h3>
-                  <strong>{card.value}</strong>
-                  <p>{card.note}</p>
-                </div>
-              ))}
-            </div>
-
-            <section className="recent">
-              <h2>Pending Approvals</h2>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Request ID</th>
-                    <th>Request Type</th>
-                    <th>User</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {requests.map((r) => (
-                    <tr key={r.id}>
-                      <td>#{r.id}</td>
-                      <td>{r.type}</td>
-                      <td>{r.user}</td>
-                      <td>
-                        <span className={"badge " + r.status.toLowerCase()}>
-                          {r.status}
-                        </span>
-                      </td>
-                      <td>
-                        {r.status === "Pending" && (
-                          <>
-                            <button className="approve" onClick={() => updateStatus(r.id, "Approved")}>
-                              Approve
-                            </button>
-                            <button className="reject" onClick={() => updateStatus(r.id, "Rejected")}>
-                              Reject
-                            </button>
-                          </>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </section>
-          </>
-        ) : (
-          <section className="recent">
-            <p>The {page} page is not built yet.</p>
-          </section>
-        )}
+        {showPage()}
       </main>
     </div>
   );
