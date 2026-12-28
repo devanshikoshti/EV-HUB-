@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-// Address of our Spring Boot API
 const API = "http://localhost:8080/api/admin/vehicles";
 
 function EVListings() {
-  const [vehicles, setVehicles] = useState([]); // list shown in the table
-  const [message, setMessage] = useState("");   // result or error text
+  const [vehicles, setVehicles] = useState([]);
+  const [message, setMessage] = useState("");
+  const navigate = useNavigate();
 
   // Get all vehicles from the backend
   async function loadVehicles() {
     try {
-      const response = await fetch(API);
+      const response = await fetch(API, { credentials: "include" });
+      if (response.status === 401) return navigate("/"); // not logged in
       if (!response.ok) throw new Error();
       setVehicles(await response.json());
     } catch {
@@ -26,10 +28,14 @@ function EVListings() {
   // action is "approve" or "reject"
   async function changeStatus(id, action) {
     try {
-      const response = await fetch(`${API}/${id}/${action}`, { method: "PUT" });
+      const response = await fetch(`${API}/${id}/${action}`, {
+        method: "PUT",
+        credentials: "include",
+      });
+      if (response.status === 401) return navigate("/");
       if (!response.ok) throw new Error();
       setMessage(await response.text());
-      loadVehicles(); // reload to show the new status
+      loadVehicles();
     } catch {
       setMessage("Could not update the vehicle.");
     }
@@ -38,7 +44,6 @@ function EVListings() {
   return (
     <section className="recent">
       <p>{message}</p>
-
       <table>
         <thead>
           <tr>
@@ -61,7 +66,6 @@ function EVListings() {
                 <span className={"badge " + v.verifyStatus}>{v.verifyStatus}</span>
               </td>
               <td>
-                {/* Buttons appear only for pending vehicles */}
                 {v.verifyStatus === "pending" && (
                   <>
                     <button className="approve" onClick={() => changeStatus(v.vehicleId, "approve")}>
