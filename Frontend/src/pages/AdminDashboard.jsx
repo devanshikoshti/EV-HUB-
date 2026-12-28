@@ -1,6 +1,7 @@
 import { useState } from "react";
 import "./AdminDashboard.css";
 import EVListings from "./EVListings";
+import { useNavigate } from "react-router-dom";
 
 const MENU = [
   "Dashboard",
@@ -24,6 +25,16 @@ const CARDS = [
 
 function AdminDashboard() {
   const [page, setPage] = useState("Dashboard"); // which menu item is open
+
+  const navigate = useNavigate();
+
+async function logout() {
+  await fetch("http://localhost:8080/api/admin/logout", {
+    method: "POST",
+    credentials: "include",
+  });
+  navigate("/"); // back to the login page
+}
 
   // Decide what to show on the right side
   function showPage() {
@@ -67,6 +78,7 @@ function AdminDashboard() {
               {item}
             </button>
           ))}
+          <button onClick={logout}>Logout</button>
         </nav>
       </aside>
 
