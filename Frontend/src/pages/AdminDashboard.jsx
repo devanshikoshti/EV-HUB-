@@ -1,6 +1,7 @@
 import { useState } from "react";
 import "./AdminDashboard.css";
 import EVListings from "./EVListings";
+import ChargingStations from "./ChargingStations";
 import { useNavigate } from "react-router-dom";
 
 const MENU = [
@@ -54,6 +55,11 @@ async function logout() {
 
     if (page === "EV Listings") {
       return <EVListings />;
+    }
+
+        if (page === "Charging Stations")
+           {
+      return <ChargingStations />;
     }
 
     return (
