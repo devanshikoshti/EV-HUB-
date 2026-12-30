@@ -23,7 +23,7 @@ DROP TABLE IF EXISTS `tbl_advertisement`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `tbl_advertisement` (
-  `advt_id` int NOT NULL,
+  `advt_id` int NOT NULL AUTO_INCREMENT,
   `cpo_id` int DEFAULT NULL,
   `plan_id` int DEFAULT NULL,
   `title` varchar(50) NOT NULL,
@@ -65,7 +65,7 @@ DROP TABLE IF EXISTS `tbl_advt_plan`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `tbl_advt_plan` (
-  `plan_id` int NOT NULL,
+  `plan_id` int NOT NULL AUTO_INCREMENT,
   `plan_name` varchar(30) NOT NULL,
   `advt_format` enum('image','gif','video') NOT NULL,
   `advt_location` enum('home page','while searching','Charging Stations Page','other') NOT NULL,
@@ -84,7 +84,7 @@ DROP TABLE IF EXISTS `tbl_chargingpoints`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `tbl_chargingpoints` (
-  `cp_id` int NOT NULL,
+  `cp_id` int NOT NULL AUTO_INCREMENT,
   `cpo_id` int DEFAULT NULL,
   `station_name` varchar(50) NOT NULL,
   `latitude` decimal(9,6) NOT NULL,
@@ -104,7 +104,9 @@ CREATE TABLE `tbl_chargingpoints` (
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   `updated_at` datetime DEFAULT NULL,
   `verified_at` datetime DEFAULT NULL,
-  PRIMARY KEY (`cp_id`)
+  PRIMARY KEY (`cp_id`),
+  KEY `cpo_id` (`cpo_id`),
+  CONSTRAINT `tbl_chargingpoints_ibfk_1` FOREIGN KEY (`cpo_id`) REFERENCES `tbl_cpo` (`cpo_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -125,7 +127,11 @@ CREATE TABLE `tbl_complaint` (
   `admin_response` text,
   `raised_on` datetime DEFAULT CURRENT_TIMESTAMP,
   `resolved_on` datetime DEFAULT NULL,
-  PRIMARY KEY (`complaint_id`)
+  PRIMARY KEY (`complaint_id`),
+  KEY `member_id` (`member_id`),
+  KEY `cpo_id` (`cpo_id`),
+  CONSTRAINT `tbl_complaint_ibfk_1` FOREIGN KEY (`member_id`) REFERENCES `tbl_member` (`member_id`),
+  CONSTRAINT `tbl_complaint_ibfk_2` FOREIGN KEY (`cpo_id`) REFERENCES `tbl_cpo` (`cpo_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -137,11 +143,13 @@ DROP TABLE IF EXISTS `tbl_cp_img`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `tbl_cp_img` (
-  `cp_img_id` int NOT NULL,
+  `cp_img_id` int NOT NULL AUTO_INCREMENT,
   `cp_id` int DEFAULT NULL,
   `img_url` varchar(255) NOT NULL,
   `uploaded_on` datetime DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`cp_img_id`)
+  PRIMARY KEY (`cp_img_id`),
+  KEY `cp_id` (`cp_id`),
+  CONSTRAINT `tbl_cp_img_ibfk_1` FOREIGN KEY (`cp_id`) REFERENCES `tbl_chargingpoints` (`cp_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -153,7 +161,7 @@ DROP TABLE IF EXISTS `tbl_cpo`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `tbl_cpo` (
-  `cpo_id` int NOT NULL,
+  `cpo_id` int NOT NULL AUTO_INCREMENT,
   `owner_name` varchar(50) NOT NULL,
   `email` varchar(50) NOT NULL,
   `phone_no` varchar(13) NOT NULL,
@@ -194,6 +202,10 @@ CREATE TABLE `tbl_feedback` (
   `uploaded_on` datetime DEFAULT CURRENT_TIMESTAMP,
   `updated_on` datetime DEFAULT NULL,
   PRIMARY KEY (`feedback_id`),
+  KEY `member_id` (`member_id`),
+  KEY `cpo_id` (`cpo_id`),
+  CONSTRAINT `tbl_feedback_ibfk_1` FOREIGN KEY (`member_id`) REFERENCES `tbl_member` (`member_id`),
+  CONSTRAINT `tbl_feedback_ibfk_2` FOREIGN KEY (`cpo_id`) REFERENCES `tbl_cpo` (`cpo_id`),
   CONSTRAINT `tbl_feedback_chk_1` CHECK ((`ratings` between 1 and 5))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -206,7 +218,7 @@ DROP TABLE IF EXISTS `tbl_member`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `tbl_member` (
-  `member_id` int NOT NULL,
+  `member_id` int NOT NULL AUTO_INCREMENT,
   `full_name` varchar(50) NOT NULL,
   `email` varchar(50) NOT NULL,
   `phone_no` varchar(13) NOT NULL,
@@ -236,7 +248,7 @@ DROP TABLE IF EXISTS `tbl_vehi_pay`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `tbl_vehi_pay` (
-  `payment_id` int NOT NULL,
+  `payment_id` int NOT NULL AUTO_INCREMENT,
   `vehicle_id` int DEFAULT NULL,
   `buyer_id` int DEFAULT NULL,
   `seller_id` int DEFAULT NULL,
@@ -247,7 +259,13 @@ CREATE TABLE `tbl_vehi_pay` (
   `payment_status` enum('pending','success','failed','refunded') DEFAULT NULL,
   `payment_remarks` varchar(100) DEFAULT NULL,
   PRIMARY KEY (`payment_id`),
-  UNIQUE KEY `transaction_id` (`transaction_id`)
+  UNIQUE KEY `transaction_id` (`transaction_id`),
+  KEY `vehicle_id` (`vehicle_id`),
+  KEY `buyer_id` (`buyer_id`),
+  KEY `seller_id` (`seller_id`),
+  CONSTRAINT `tbl_vehi_pay_ibfk_1` FOREIGN KEY (`vehicle_id`) REFERENCES `tbl_vehicles` (`vehicle_id`),
+  CONSTRAINT `tbl_vehi_pay_ibfk_2` FOREIGN KEY (`buyer_id`) REFERENCES `tbl_member` (`member_id`),
+  CONSTRAINT `tbl_vehi_pay_ibfk_3` FOREIGN KEY (`seller_id`) REFERENCES `tbl_member` (`member_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -259,11 +277,13 @@ DROP TABLE IF EXISTS `tbl_vehicle_img`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `tbl_vehicle_img` (
-  `vehi_img_id` int NOT NULL,
+  `vehi_img_id` int NOT NULL AUTO_INCREMENT,
   `vehicle_id` int DEFAULT NULL,
   `img_url` varchar(255) NOT NULL,
   `uploaded_on` datetime DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`vehi_img_id`)
+  PRIMARY KEY (`vehi_img_id`),
+  KEY `vehicle_id` (`vehicle_id`),
+  CONSTRAINT `tbl_vehicle_img_ibfk_1` FOREIGN KEY (`vehicle_id`) REFERENCES `tbl_vehicles` (`vehicle_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -275,7 +295,7 @@ DROP TABLE IF EXISTS `tbl_vehicles`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `tbl_vehicles` (
-  `vehicle_id` int NOT NULL,
+  `vehicle_id` int NOT NULL AUTO_INCREMENT,
   `member_id` int DEFAULT NULL,
   `vehicle_type` enum('scooter','bike','car','e_rickshaw') NOT NULL,
   `brand` varchar(50) NOT NULL,
@@ -300,7 +320,9 @@ CREATE TABLE `tbl_vehicles` (
   `rejection_reason` varchar(40) DEFAULT NULL,
   `listed_on` datetime DEFAULT CURRENT_TIMESTAMP,
   `updated_on` datetime DEFAULT NULL,
-  PRIMARY KEY (`vehicle_id`)
+  PRIMARY KEY (`vehicle_id`),
+  KEY `member_id` (`member_id`),
+  CONSTRAINT `tbl_vehicles_ibfk_1` FOREIGN KEY (`member_id`) REFERENCES `tbl_member` (`member_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -312,10 +334,15 @@ DROP TABLE IF EXISTS `tbl_wishlist`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `tbl_wishlist` (
-  `wishlist_id` int NOT NULL,
+  `wishlist_id` int NOT NULL AUTO_INCREMENT,
+  `member_id` int NOT NULL,
   `vehicle_id` int NOT NULL,
   `added_on` datetime DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`wishlist_id`)
+  PRIMARY KEY (`wishlist_id`),
+  KEY `member_id` (`member_id`),
+  KEY `vehicle_id` (`vehicle_id`),
+  CONSTRAINT `tbl_wishlist_ibfk_1` FOREIGN KEY (`member_id`) REFERENCES `tbl_member` (`member_id`),
+  CONSTRAINT `tbl_wishlist_ibfk_2` FOREIGN KEY (`vehicle_id`) REFERENCES `tbl_vehicles` (`vehicle_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -328,4 +355,4 @@ CREATE TABLE `tbl_wishlist` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-24 22:39:04
+-- Dump completed on 2026-12-30 10:29:18
